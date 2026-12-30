@@ -12,7 +12,12 @@ from pathlib import Path
 from google import genai
 
 import config
-from analyzer import TenderAnalysis, analyze_tender, analyze_tender_mock
+from analyzer import (
+    TenderAnalysis,
+    analyze_tender,
+    analyze_tender_mock,
+    create_genai_client,
+)
 from dedup import deduplicate_tenders
 from exporter import export_all
 from models import RawTender
@@ -153,7 +158,7 @@ def run_triage(
 
     client: genai.Client | None = None
     if not effective_dry_run:
-        client = genai.Client(api_key=config.GEMINI_API_KEY)
+        client = create_genai_client(config.GEMINI_API_KEY)
         logger.info("Using Gemini model: %s", config.GEMINI_MODEL)
     else:
         logger.info("Running in --dry-run mode (mock analysis, no Gemini API calls).")

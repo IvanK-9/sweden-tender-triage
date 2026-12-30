@@ -48,6 +48,10 @@ def _matches_filters(
                 item.buyer,
                 item.location,
                 item.verdict_reason,
+                item.plain_summary,
+                item.risk_and_catch,
+                item.recommended_action,
+                item.entry_checklist,
                 " ".join(item.cpv_codes),
                 " ".join(item.skallkrav_summary),
             ]
@@ -244,7 +248,10 @@ def main() -> None:
             meta_right.markdown(f"**Дедлайн:** {item.deadline}")
             meta_right.markdown(f"**Источник / ID:** [{item.publication_number}]({item.ted_url})")
 
-            st.markdown(f"**Вывод (5–20 чел.):** {item.verdict_reason}")
+            st.markdown(f"**Суть работ:** {item.plain_summary or item.title_ru}")
+            st.markdown(f"**Подвох и оценка:** {item.risk_and_catch or item.verdict_reason}")
+            st.markdown(f"**Следующий шаг:** {item.recommended_action or 'Проверить документацию на портале'}")
+            st.markdown(f"**Что подготовить:** {item.entry_checklist or 'См. требования ниже'}")
             st.markdown("**Ключевые требования (skallkrav):**")
             for req in item.skallkrav_summary:
                 st.markdown(f"- {req}")

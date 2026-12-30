@@ -7,28 +7,36 @@ import re
 from typing import Literal
 
 from google import genai
+from google.genai import types
 from pydantic import BaseModel, Field
 
 import config
 from models import RawTender
+from ted_client import ensure_system_truststore
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_INSTRUCTION = """Ты — эксперт по госзакупкам в строительном секторе Швеции (LOU / TED / e-Avrop / KommersAnnons).
-Твоя задача — оценить свежий шведский строительный тендер для небольшой строительной фирмы (5–20 сотрудников, субподрядчик или небольшой генподрядчик, базируется в Стокгольме или работает по Швеции).
+SYSTEM_INSTRUCTION = """Ты — практичный сметчик и консультант по строительным госзакупкам в Швеции (LOU / TED / e-Avrop / KommersAnnons).
+Твоя задача — разобрать шведский строительный тендер на понятном русском языке для владельца небольшой строительной фирмы (5–20 сотрудников, базируется в Стокгольме или работает по Швеции).
+
+Пиши живо, конкретно и без канцелярита (в духе: «Рамочный контракт с крупным общим лимитом, но отдельные вызовы могут быть небольшими; стоит проверить требования к обороту»). Не повторяй дословно заголовок там, где можно объяснить суть работ.
 
 Правила заполнения полей:
-1. title_ru: точный и понятный перевод названия закупки на русский (без канцелярита).
+1. title_ru: точный и понятный перевод названия закупки на русский.
 2. buyer: название заказчика (коммуна, госорган или компания).
-3. location: город/регион выполнения работ. Если это Стокгольм или лена Стокгольма (SE110, Arlanda, Bromma, Solna, Nacka, Österåker, Botkyrka, Slagsta, Upplands-Bro и т.д.), обязательно явно укажи пометку "[Stockholm / Stockholms län]".
-4. budget_sek: укажи ориентировочный бюджет с валютой (например, "6 000 000 SEK") или "Не указан".
-5. deadline: дата/время дедлайна подачи заявки или запроса на участие (кратко и понятно).
-6. skallkrav_summary: список ключевых обязательных требований (skallkrav), которые реально присутствуют в тексте или стандартно следуют из типа закупки (оборот, ISO 9001/14001, ID06, BAS-P/BAS-U, сертификации, опыт, ESPD, язык подачи заявок). Не выдумывай точные цифры оборота, если их нет в тексте — пиши только то, что подтверждено описанием или явно помечай как вероятное требование рамки/LOU.
-7. small_firm_verdict:
-   - "GO": реалистично для фирмы 5–20 человек (небольшой/средний бюджет, локальный объём, нишевая работа или субподрядный формат, или локальный Стокгольмский заказ до ~20–30 млн SEK).
-   - "MAYBE": спорно — крупное рамочное соглашение (ramavtal) с высоким порогом или удалённый регион, либо бюджет не указан (как часто бывает на e-Avrop/KommersAnnons) и нужно открыть документацию.
-   - "NO-GO": мегапроект (100+ млн SEK, ж/д инфраструктура, очистные сооружения, крупные школы/бассейны под ключ) или узкая лицензируемая монополия, неподъёмная для 5–20 человек.
-8. verdict_reason: 1–2 конкретных предложения на русском, почему малой фирме стоит или не стоит подаваться (или стоит искать генподрядчика под субподряд).
+3. location: город/регион выполнения работ. Если это Стокгольм или лена Стокгольма (SE110, Arlanda, Bromma, Solna, Nacka, Österåker, Botkyrka, Slagsta, Upplands-Bro и т.д.), обязательно добавь "[Stockholm / Stockholms län]".
+4. budget_sek: ориентировочный бюджет с валютой (например, "20 000 000 SEK") или "Не указан".
+5. deadline: дата/время дедлайна подачи заявки или "Не указан".
+6. plain_summary: строка 1 AI-разбора — суть работ простыми словами (1–2 предложения: что конкретно нужно строить, ремонтировать или поставлять на объекте и для кого).
+7. risk_and_catch: строка 2 AI-разбора — почему такой вердикт и в чём главный подвох для фирмы 5–20 чел. (рамочное соглашение, скрытый бюджет, жёсткий порог оборота, требования ID06/BAS-P, узкая лицензия, удалённый регион).
+8. recommended_action: строка 3 AI-разбора — конкретный следующий шаг (например: «Подаваться напрямую», «Открыть ТЗ и проверить минимальный оборот», «Не идти генподрядом — искать победителя под субподряд»).
+9. entry_checklist: строка 4 AI-разбора — что подготовить или спросить в первую очередь (документы вроде F-skatt, ID06, ESPD, страховка, референсы или короткий запрос заказчику).
+10. skallkrav_summary: список ключевых обязательных требований из описания/контекста (не выдумывай точные суммы оборота, если их нет в тексте).
+11. small_firm_verdict:
+   - "GO": посильно для команды 5–20 человек (локальный объём/бюджет до ~25–30 млн SEK, понятная нишевая работа или локальный объект в Стокгольме).
+   - "MAYBE": спорно — рамочный контракт (`ramavtal`), скрытый бюджет на шведском портале или смежный регион; нужно заглянуть в ТЗ.
+   - "NO-GO": мегапроект (100+ млн SEK, ж/д, мосты, очистные, школы под ключ) или требование масштаба крупного генподрядчика.
+12. verdict_reason: краткое резюме вердикта в 1–2 предложениях.
 """
 
 
@@ -44,6 +52,22 @@ class TenderAnalysis(BaseModel):
     )
     budget_sek: str = Field(description="Estimated budget in SEK/EUR or 'Не указан'.")
     deadline: str = Field(description="Submission deadline date/time or 'Не указан'.")
+    plain_summary: str = Field(
+        default="",
+        description="Line 1 of AI explanation: plain-Russian summary of the actual work scope.",
+    )
+    risk_and_catch: str = Field(
+        default="",
+        description="Line 2 of AI explanation: main risks, catch, or threshold hurdle for a 5-20 person firm.",
+    )
+    recommended_action: str = Field(
+        default="",
+        description="Line 3 of AI explanation: concrete next step (bid directly, check turnover in docs, or subcontract).",
+    )
+    entry_checklist: str = Field(
+        default="",
+        description="Line 4 of AI explanation: documents or initial check to prepare before bidding.",
+    )
     skallkrav_summary: list[str] = Field(
         description="Key mandatory requirements (turnover, ISO, ID06, licenses, experience, language)."
     )
@@ -63,6 +87,15 @@ class TenderAnalysis(BaseModel):
     title_original: str = Field(
         default="",
         description="Original Swedish/source tender title.",
+    )
+
+
+def create_genai_client(api_key: str) -> genai.Client:
+    """Create a Google GenAI client with OS truststore and explicit HTTP timeout."""
+    ensure_system_truststore()
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=30000),
     )
 
 
@@ -248,40 +281,47 @@ def analyze_tender_mock(tender: RawTender) -> TenderAnalysis:
         for kw in ("fyra spår", "trafikverket", "simhall", "rejektvattenrening")
     )
 
+    plain_summary = (
+        f"[DRY-RUN] Заказ от {tender.buyer}: «{tender.title}» "
+        f"(регион: {loc}, ориентир по бюджету: {budget_display})."
+    )
+
     if is_mega_infra or (sek_value is not None and sek_value >= 100_000_000):
         verdict: Literal["GO", "MAYBE", "NO-GO"] = "NO-GO"
-        reason = (
+        risk_and_catch = (
             "[DRY-RUN] Слишком крупный бюджет или сложный инфраструктурный объект для фирмы на 5–20 человек; "
-            "рассматривать только как субподряд через генподрядчика."
+            "высокие требования по обороту и банковским гарантиям."
         )
+        recommended_action = "Не идти генподрядом; отследить победителя после закрытия и зайти на субподряд."
     elif sek_value is not None and sek_value <= 15_000_000:
         verdict = "GO"
-        reason = (
+        risk_and_catch = (
             "[DRY-RUN] Посильный бюджет для команды 5–20 человек"
-            + (" в стокгольмском регионе." if is_sthlm else ", стоит проверить логистику до объекта.")
+            + (" в стокгольмском регионе." if is_sthlm else ", важно учесть логистику до объекта.")
         )
+        recommended_action = "Открыть карточку на портале и готовить заявку напрямую."
     elif tender.source in {"e-Avrop", "KommersAnnons"} and sek_value is None:
         verdict = "GO" if is_sthlm else "MAYBE"
-        reason = (
-            "[DRY-RUN] Локальная/муниципальная закупка на шведском портале (бюджет скрыт в документации) — "
-            + (
-                "в стокгольмском регионе, высокий шанс для малой фирмы."
-                if is_sthlm
-                else "рекомендуется открыть карточку и проверить объём работ."
-            )
+        risk_and_catch = (
+            "[DRY-RUN] Муниципальная/локальная закупка со скрытым в ТЗ бюджетом"
+            + (" в Стокгольме — хорошие шансы для небольшой бригады." if is_sthlm else " — нужно проверить объём.")
         )
+        recommended_action = "Зайти в карточку по ссылке и проверить сметный объём и порог оборота."
     elif "ramavtal" in combined_text:
         verdict = "MAYBE"
-        reason = (
+        risk_and_catch = (
             "[DRY-RUN] Рамочный контракт с крупным общим лимитом, но отдельные вызовы могут быть небольшими; "
-            "имеет смысл проверить минимальные требования к обороту в документации."
+            "подвох часто в требовании к годовому обороту."
         )
+        recommended_action = "Проверить минимальный оборот и число референс-объектов в AF-delen."
     else:
         verdict = "MAYBE"
-        reason = (
-            "[DRY-RUN] Средний или неуточнённый масштаб контракта — требуется быстрая проверка ТЗ на предмет "
-            "минимального оборота и сертификаций."
+        risk_and_catch = (
+            "[DRY-RUN] Средний или неуточнённый масштаб контракта — нужно проверить требования по обороту и сертификациям."
         )
+        recommended_action = "Быстро просмотреть ТЗ и сравнить требования со справками фирмы."
+
+    entry_checklist = "Проверить F-skatt, ID06, страховку ответственности и 2–3 референс-проекта; подача на шведском."
 
     return TenderAnalysis(
         source=tender.source,
@@ -291,9 +331,13 @@ def analyze_tender_mock(tender: RawTender) -> TenderAnalysis:
         location=loc,
         budget_sek=budget_display,
         deadline=deadline_display,
+        plain_summary=plain_summary,
+        risk_and_catch=risk_and_catch,
+        recommended_action=recommended_action,
+        entry_checklist=entry_checklist,
         skallkrav_summary=skallkrav,
         small_firm_verdict=verdict,
-        verdict_reason=reason,
+        verdict_reason=risk_and_catch,
         ted_url=_resolve_notice_url(tender),
         cpv_codes=list(tender.cpv_codes),
         title_original=tender.title,

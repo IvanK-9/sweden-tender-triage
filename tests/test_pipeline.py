@@ -183,6 +183,10 @@ class TestAnalyzerAndExporter(unittest.TestCase):
         self.assertEqual(result.source, "e-Avrop")
         self.assertEqual(result.small_firm_verdict, "GO")
         self.assertIn("Stockholm", result.location)
+        self.assertTrue(result.plain_summary)
+        self.assertTrue(result.risk_and_catch)
+        self.assertTrue(result.recommended_action)
+        self.assertTrue(result.entry_checklist)
         self.assertEqual(result.ted_url, "https://www.e-avrop.com/sfab/visa/upphandling.aspx?id=75198")
 
     def test_live_analyzer_uses_interactions_and_pins_canonical_url(self) -> None:
@@ -194,6 +198,10 @@ class TestAnalyzerAndExporter(unittest.TestCase):
             location="Stockholm Arlanda [Stockholm / Stockholms län]",
             budget_sek="6 000 000 SEK",
             deadline="2027-01-07",
+            plain_summary="Изготовление и монтаж стоек регистрации в терминале Arlanda.",
+            risk_and_catch="Посильный бюджет 6 млн SEK, но нужны допуски аэропорта.",
+            recommended_action="Подаваться напрямую или уточнить условия доступа в зону вылета.",
+            entry_checklist="Проверить F-skatt, ID06 и опыт работы с Corian.",
             skallkrav_summary=["Язык: шведский", "Опыт монтажа Corian"],
             small_firm_verdict="GO",
             verdict_reason="Небольшой бюджет и локация в Стокгольме подходят для команды 5–20 человек.",

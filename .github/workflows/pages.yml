@@ -42,14 +42,18 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
         run: |
-          python main.py --limit 10 || echo "Pipeline warning; checking fallback snapshot"
-          mkdir -p docs/data
-          LATEST_JSON=$(ls -t output/tenders_*.json 2>/dev/null | head -n 1 || true)
-          LATEST_CSV=$(ls -t output/tenders_*.csv 2>/dev/null | head -n 1 || true)
-          LATEST_MD=$(ls -t output/tenders_*.md 2>/dev/null | head -n 1 || true)
-          if [ -n "$LATEST_JSON" ]; then cp "$LATEST_JSON" docs/data/latest.json; fi
-          if [ -n "$LATEST_CSV" ]; then cp "$LATEST_CSV" docs/data/latest.csv; fi
-          if [ -n "$LATEST_MD" ]; then cp "$LATEST_MD" docs/data/latest.md; fi
+          if [ -z "$GEMINI_API_KEY" ] && [ -f docs/data/latest.json ]; then
+            echo "GEMINI_API_KEY secret is not set; keeping committed snapshot in docs/data/."
+          else
+            python main.py --limit 10 || echo "Pipeline warning; checking fallback snapshot"
+            mkdir -p docs/data
+            LATEST_JSON=$(ls -t output/tenders_*.json 2>/dev/null | head -n 1 || true)
+            LATEST_CSV=$(ls -t output/tenders_*.csv 2>/dev/null | head -n 1 || true)
+            LATEST_MD=$(ls -t output/tenders_*.md 2>/dev/null | head -n 1 || true)
+            if [ -n "$LATEST_JSON" ]; then cp "$LATEST_JSON" docs/data/latest.json; fi
+            if [ -n "$LATEST_CSV" ]; then cp "$LATEST_CSV" docs/data/latest.csv; fi
+            if [ -n "$LATEST_MD" ]; then cp "$LATEST_MD" docs/data/latest.md; fi
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

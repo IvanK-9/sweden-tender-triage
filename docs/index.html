@@ -324,40 +324,67 @@
       font-size: 1.15rem;
     }
 
-    details.tender-card {
+    article.tender-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 0.85rem 1rem;
-      margin-block-end: 0.75rem;
+      padding: 1rem 1.1rem;
+      margin-block-end: 0.9rem;
       box-shadow: var(--shadow);
     }
 
-    details.tender-card summary {
-      cursor: pointer;
-      font-weight: 600;
+    .card-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
-      list-style: none;
+      margin-block-end: 0.5rem;
     }
 
-    details.tender-card summary::-webkit-details-marker {
-      display: none;
+    .card-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
     }
 
     .summary-meta {
       color: var(--text-muted);
       font-weight: 400;
       font-size: 0.86rem;
+      margin-block-end: 0.65rem;
+    }
+
+    .ai-explain {
+      background: var(--surface-muted);
+      border-inline-start: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 0.7rem 0.85rem;
+      margin-block-end: 0.65rem;
+      font-size: 0.92rem;
+    }
+
+    .ai-explain-GO { border-inline-start-color: #16a34a; }
+    .ai-explain-MAYBE { border-inline-start-color: #d97706; }
+    .ai-explain-NO-GO { border-inline-start-color: #dc2626; }
+
+    .ai-explain-line {
+      margin: 0.28rem 0;
+    }
+
+    details.card-details {
+      font-size: 0.9rem;
+    }
+
+    details.card-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
     }
 
     .card-body {
-      margin-block-start: 0.85rem;
-      padding-block-start: 0.75rem;
+      margin-block-start: 0.65rem;
+      padding-block-start: 0.65rem;
       border-block-start: 1px solid var(--border);
-      font-size: 0.92rem;
     }
 
     .card-meta-grid {
@@ -569,6 +596,10 @@
               item.buyer,
               item.location,
               item.verdict_reason,
+              item.plain_summary,
+              item.risk_and_catch,
+              item.recommended_action,
+              item.entry_checklist,
               (item.cpv_codes || []).join(" "),
               (item.skallkrav_summary || []).join(" "),
             ].join(" ").toLowerCase();
@@ -645,6 +676,15 @@
         }
       }
 
+      function addExplainLine(container, label, text) {
+        if (!text) return;
+        const p = document.createElement("p");
+        p.className = "ai-explain-line";
+        p.appendChild(createTextEl("strong", `${label}: `));
+        p.appendChild(document.createTextNode(text));
+        container.appendChild(p);
+      }
+
       function renderCards() {
         elCards.replaceChildren();
         if (state.filtered.length === 0) {
@@ -658,25 +698,37 @@
         }
 
         for (const item of state.filtered) {
-          const details = document.createElement("details");
-          details.className = "tender-card";
-          if (item.small_firm_verdict === "GO") {
-            details.open = true;
-          }
+          const article = document.createElement("article");
+          article.className = "tender-card";
 
-          const summary = document.createElement("summary");
-          summary.appendChild(
+          const header = document.createElement("div");
+          header.className = "card-header";
+          header.appendChild(
             createTextEl("span", item.small_firm_verdict, `badge badge-${item.small_firm_verdict}`)
           );
-          summary.appendChild(createTextEl("span", item.source, "source-tag"));
-          summary.appendChild(createTextEl("span", item.title_ru || item.title_original));
-          summary.appendChild(
+          header.appendChild(createTextEl("span", item.source, "source-tag"));
+          header.appendChild(createTextEl("h3", item.title_ru || item.title_original, "card-title"));
+          article.appendChild(header);
+
+          article.appendChild(
             createTextEl(
-              "span",
-              `${item.budget_sek || "Не указан"} · дедлайн ${item.deadline || "—"}`,
+              "div",
+              `${item.buyer || "Заказчик не указан"} · ${item.location || "Швеция"} · ${item.budget_sek || "Бюджет не указан"} · дедлайн ${item.deadline || "—"}`,
               "summary-meta"
             )
           );
+
+          const explainBox = document.createElement("div");
+          explainBox.className = `ai-explain ai-explain-${item.small_firm_verdict}`;
+          addExplainLine(explainBox, "Суть работ", item.plain_summary || item.title_ru);
+          addExplainLine(explainBox, "Подвох и оценка", item.risk_and_catch || item.verdict_reason);
+          addExplainLine(explainBox, "Следующий шаг", item.recommended_action);
+          addExplainLine(explainBox, "Что подготовить", item.entry_checklist);
+          article.appendChild(explainBox);
+
+          const details = document.createElement("details");
+          details.className = "card-details";
+          const summary = createTextEl("summary", "Требования (skallkrav), CPV и ссылка на оригинал");
           details.appendChild(summary);
 
           const body = document.createElement("div");
@@ -684,8 +736,6 @@
 
           const metaGrid = document.createElement("div");
           metaGrid.className = "card-meta-grid";
-          metaGrid.appendChild(createTextEl("div", `Заказчик: ${item.buyer || "Не указан"}`));
-          metaGrid.appendChild(createTextEl("div", `Локация: ${item.location || "Швеция"}`));
           metaGrid.appendChild(
             createTextEl("div", `CPV: ${(item.cpv_codes || []).join(", ") || "Не указаны"}`)
           );
@@ -694,12 +744,6 @@
           linkWrap.appendChild(createLinkEl(item.ted_url, item.publication_number));
           metaGrid.appendChild(linkWrap);
           body.appendChild(metaGrid);
-
-          const reasonP = document.createElement("p");
-          const reasonLabel = createTextEl("strong", "Оценка (5–20 чел.): ");
-          reasonP.appendChild(reasonLabel);
-          reasonP.appendChild(document.createTextNode(item.verdict_reason || ""));
-          body.appendChild(reasonP);
 
           const reqTitle = createTextEl("strong", "Ключевые требования (skallkrav):");
           body.appendChild(reqTitle);
@@ -713,7 +757,8 @@
           body.appendChild(ul);
 
           details.appendChild(body);
-          elCards.appendChild(details);
+          article.appendChild(details);
+          elCards.appendChild(article);
         }
       }
 
@@ -739,6 +784,10 @@
           "budget_sek",
           "deadline",
           "cpv_codes",
+          "plain_summary",
+          "risk_and_catch",
+          "recommended_action",
+          "entry_checklist",
           "skallkrav_summary",
           "verdict_reason",
           "ted_url",
@@ -756,6 +805,10 @@
               item.budget_sek,
               item.deadline,
               (item.cpv_codes || []).join(", "),
+              item.plain_summary,
+              item.risk_and_catch,
+              item.recommended_action,
+              item.entry_checklist,
               (item.skallkrav_summary || []).join("; "),
               item.verdict_reason,
               item.ted_url,
