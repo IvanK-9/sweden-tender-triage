@@ -122,7 +122,16 @@ streamlit run app.py
 - кнопку **«Обновить сейчас»** для запуска `run_triage(...)` прямо из браузера;
 - выгрузку текущей отфильтрованной выборки в `CSV` и `Markdown`.
 
-### 3. Docker
+### 3. Публикация на GitHub Pages (`docs/` + GitHub Actions)
+
+Статическая версия дашборда находится в `docs/index.html` и обновляется автоматически workflow-сценарием `.github/workflows/pages.yml` (при каждом пуше в `main` и ежедневно по расписанию в `06:00 UTC`).
+
+Для включения в новом форке/репозитории:
+1. Откройте `Settings → Pages` и выберите **Source: GitHub Actions**.
+2. Опционально добавьте `GEMINI_API_KEY` в `Settings → Secrets and variables → Actions` (без него workflow соберёт живые тендеры с порталов в режиме `--dry-run`).
+3. После прогона workflow сайт доступен по адресу `https://ivank-9.github.io/sweden-tender-triage/`.
+
+### 4. Docker
 
 ```bash
 docker build -t sweden-tender-triage .

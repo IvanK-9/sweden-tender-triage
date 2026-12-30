@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sweden Tender Triage — Строительные тендеры Швеции</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-muted: #f0f4f3;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #dce3e1;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --go-bg: #dcfce7;
+      --go-fg: #166534;
+      --maybe-bg: #fef3c7;
+      --maybe-fg: #92400e;
+      --nogo-bg: #fee2e2;
+      --nogo-fg: #991b1b;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-inline-size: 1120px;
+      margin-inline: auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+
+    header {
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+
+    .header-inner {
+      max-inline-size: 1120px;
+      margin-inline: auto;
+      padding-inline: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn, .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-block-size: 40px;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover, .btn-primary:focus-visible {
+      background: var(--accent-hover);
+    }
+
+    .btn:hover, .btn-link:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-block: 1rem 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-block-start: 0.2rem;
+    }
+
+    .filters-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      margin-block-end: 1.25rem;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-block-end: 0.3rem;
+      color: var(--text-muted);
+    }
+
+    .field input[type="search"],
+    .field select {
+      inline-size: 100%;
+      min-block-size: 40px;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-block-size: 40px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .checkbox-row input {
+      inline-size: 18px;
+      block-size: 18px;
+      accent-color: var(--accent);
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-block-end: 1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-GO { background: var(--go-bg); color: var(--go-fg); }
+    .badge-MAYBE { background: var(--maybe-bg); color: var(--maybe-fg); }
+    .badge-NO-GO { background: var(--nogo-bg); color: var(--nogo-fg); }
+
+    .source-tag {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 75vh);
+      container-type: inline-size;
+      margin-block-end: 1.5rem;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+    }
+
+    caption {
+      text-align: start;
+      padding: 0.85rem 1rem 0.4rem;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface-muted);
+      border-block-end: 1px solid var(--border);
+      text-align: start;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    tbody th, tbody td {
+      padding: 0.65rem 0.75rem;
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+      text-align: start;
+      font-weight: 400;
+    }
+
+    tbody th {
+      font-weight: 600;
+      background: var(--surface);
+    }
+
+    @container (width < 680px) {
+      .table-wrapper {
+        max-block-size: none;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-block-end: 0.85rem;
+        padding: 0.5rem 0.75rem;
+      }
+
+      tbody th, tbody td {
+        border: none;
+        padding: 0.3rem 0;
+      }
+
+      tbody th {
+        font-size: 0.98rem;
+        border-block-end: 1px solid var(--border);
+        padding-block-end: 0.45rem;
+        margin-block-end: 0.35rem;
+      }
+
+      td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+    }
+
+    .cards-section h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+    }
+
+    details.tender-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-block-end: 0.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    details.tender-card summary {
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      list-style: none;
+    }
+
+    details.tender-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-meta {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.86rem;
+    }
+
+    .card-body {
+      margin-block-start: 0.85rem;
+      padding-block-start: 0.75rem;
+      border-block-start: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .card-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.4rem 1rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .card-body ul {
+      margin: 0.35rem 0 0.75rem;
+      padding-inline-start: 1.2rem;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-block-start: 2rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Sweden Tender Triage</h1>
+        <p class="subtitle" id="meta-line">Загрузка актуального снимка тендеров...</p>
+      </div>
+      <div class="header-links">
+        <a class="btn-link" href="https://github.com/IvanK-9/sweden-tender-triage" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn-link" href="data/latest.md" target="_blank" rel="noopener noreferrer">Отчёт Markdown</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-label="Сводные показатели" class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Показано тендеров</div>
+        <div class="stat-value" id="stat-total">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">GO (5–20 чел.)</div>
+        <div class="stat-value" id="stat-go">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">MAYBE (проверить ТЗ)</div>
+        <div class="stat-value" id="stat-maybe">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Stockholms län</div>
+        <div class="stat-value" id="stat-sthlm">—</div>
+      </div>
+    </section>
+
+    <section class="filters-card" aria-label="Фильтры тендеров">
+      <search>
+        <div class="filters-grid">
+          <div class="field">
+            <label for="filter-query">Поиск (название, CPV, заказчик, город)</label>
+            <input type="search" id="filter-query" placeholder="например: 4526, Botkyrka, tak, ID06">
+          </div>
+          <div class="field">
+            <label for="filter-source">Источник</label>
+            <select id="filter-source">
+              <option value="ALL">Все площадки</option>
+              <option value="TED">TED</option>
+              <option value="e-Avrop">e-Avrop</option>
+              <option value="KommersAnnons">KommersAnnons</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-verdict">Вердикт</label>
+            <select id="filter-verdict">
+              <option value="ALL">Все вердикты</option>
+              <option value="GO">GO</option>
+              <option value="MAYBE">MAYBE</option>
+              <option value="NO-GO">NO-GO</option>
+            </select>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="filter-stockholm">
+            <label for="filter-stockholm">Только Стокгольм (Stockholms län)</label>
+          </div>
+        </div>
+      </search>
+    </section>
+
+    <div class="actions-bar">
+      <span id="results-count" class="subtitle"></span>
+      <div class="header-links">
+        <button type="button" class="btn btn-primary" id="btn-download-csv" disabled>Скачать CSV (Excel)</button>
+        <button type="button" class="btn" id="btn-reset">Сбросить фильтры</button>
+      </div>
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="table-caption" class="table-wrapper" id="table-region">
+      <table>
+        <caption id="table-caption">Сводная таблица тендеров (CPV 45*)</caption>
+        <thead>
+          <tr>
+            <th>Тендер</th>
+            <th>Вердикт</th>
+            <th>Источник</th>
+            <th>Заказчик</th>
+            <th>Локация</th>
+            <th>Бюджет</th>
+            <th>Дедлайн</th>
+            <th>Ссылка</th>
+          </tr>
+        </thead>
+        <tbody id="tenders-tbody"></tbody>
+      </table>
+    </div>
+
+    <section class="cards-section" aria-labelledby="cards-heading">
+      <h2 id="cards-heading">Карточки тендеров и требования (skallkrav)</h2>
+      <div id="cards-container"></div>
+    </section>
+
+    <footer>
+      Данные собираются автоматически из открытых источников (TED Search API v3, e-Avrop, KommersAnnons) через GitHub Actions.
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const state = {
+        reportDate: "",
+        generatedAt: "",
+        dryRun: true,
+        tenders: [],
+        filtered: [],
+      };
+
+      const elMeta = document.getElementById("meta-line");
+      const elStatTotal = document.getElementById("stat-total");
+      const elStatGo = document.getElementById("stat-go");
+      const elStatMaybe = document.getElementById("stat-maybe");
+      const elStatSthlm = document.getElementById("stat-sthlm");
+      const elCount = document.getElementById("results-count");
+      const elTbody = document.getElementById("tenders-tbody");
+      const elCards = document.getElementById("cards-container");
+      const elTableRegion = document.getElementById("table-region");
+
+      const inputQuery = document.getElementById("filter-query");
+      const selectSource = document.getElementById("filter-source");
+      const selectVerdict = document.getElementById("filter-verdict");
+      const checkStockholm = document.getElementById("filter-stockholm");
+      const btnCsv = document.getElementById("btn-download-csv");
+      const btnReset = document.getElementById("btn-reset");
+
+      function safeUrl(raw) {
+        try {
+          const parsed = new URL(String(raw || ""));
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            return parsed.href;
+          }
+        } catch {
+          return "#";
+        }
+        return "#";
+      }
+
+      function createTextEl(tag, text, className) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        node.textContent = text;
+        return node;
+      }
+
+      function createLinkEl(href, label, className) {
+        const a = document.createElement("a");
+        a.href = safeUrl(href);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = label;
+        if (className) a.className = className;
+        return a;
+      }
+
+      function applyFilters() {
+        const q = inputQuery.value.trim().toLowerCase();
+        const src = selectSource.value;
+        const verd = selectVerdict.value;
+        const sthlm = checkStockholm.checked;
+
+        state.filtered = state.tenders.filter((item) => {
+          if (src !== "ALL" && item.source !== src) return false;
+          if (verd !== "ALL" && item.small_firm_verdict !== verd) return false;
+          if (sthlm && !String(item.location || "").toLowerCase().includes("stockholm")) {
+            return false;
+          }
+          if (q) {
+            const hay = [
+              item.publication_number,
+              item.title_ru,
+              item.title_original,
+              item.buyer,
+              item.location,
+              item.verdict_reason,
+              (item.cpv_codes || []).join(" "),
+              (item.skallkrav_summary || []).join(" "),
+            ].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        render();
+      }
+
+      function renderStats() {
+        const list = state.filtered;
+        elStatTotal.textContent = `${list.length} / ${state.tenders.length}`;
+        elStatGo.textContent = String(list.filter((x) => x.small_firm_verdict === "GO").length);
+        elStatMaybe.textContent = String(list.filter((x) => x.small_firm_verdict === "MAYBE").length);
+        elStatSthlm.textContent = String(
+          list.filter((x) => String(x.location || "").toLowerCase().includes("stockholm")).length
+        );
+        elCount.textContent = `Найдено: ${list.length}`;
+        btnCsv.disabled = list.length === 0;
+      }
+
+      function renderTable() {
+        elTbody.replaceChildren();
+        if (state.filtered.length === 0) {
+          elTableRegion.hidden = true;
+          return;
+        }
+        elTableRegion.hidden = false;
+
+        for (const item of state.filtered) {
+          const tr = document.createElement("tr");
+
+          const th = document.createElement("th");
+          th.scope = "row";
+          th.textContent = item.title_ru || item.title_original || item.publication_number;
+          tr.appendChild(th);
+
+          const tdVerdict = document.createElement("td");
+          tdVerdict.dataset.label = "Вердикт";
+          tdVerdict.appendChild(
+            createTextEl("span", item.small_firm_verdict, `badge badge-${item.small_firm_verdict}`)
+          );
+          tr.appendChild(tdVerdict);
+
+          const tdSource = document.createElement("td");
+          tdSource.dataset.label = "Источник";
+          tdSource.appendChild(createTextEl("span", item.source, "source-tag"));
+          tr.appendChild(tdSource);
+
+          const tdBuyer = createTextEl("td", item.buyer || "Не указан");
+          tdBuyer.dataset.label = "Заказчик";
+          tr.appendChild(tdBuyer);
+
+          const tdLoc = createTextEl("td", item.location || "Швеция");
+          tdLoc.dataset.label = "Локация";
+          tr.appendChild(tdLoc);
+
+          const tdBudget = createTextEl("td", item.budget_sek || "Не указан");
+          tdBudget.dataset.label = "Бюджет";
+          tr.appendChild(tdBudget);
+
+          const tdDeadline = createTextEl("td", item.deadline || "Не указан");
+          tdDeadline.dataset.label = "Дедлайн";
+          tr.appendChild(tdDeadline);
+
+          const tdLink = document.createElement("td");
+          tdLink.dataset.label = "Ссылка";
+          tdLink.appendChild(createLinkEl(item.ted_url, item.publication_number || "Открыть"));
+          tr.appendChild(tdLink);
+
+          elTbody.appendChild(tr);
+        }
+      }
+
+      function renderCards() {
+        elCards.replaceChildren();
+        if (state.filtered.length === 0) {
+          const empty = createTextEl(
+            "div",
+            "По выбранным фильтрам тендеров не найдено.",
+            "empty-state"
+          );
+          elCards.appendChild(empty);
+          return;
+        }
+
+        for (const item of state.filtered) {
+          const details = document.createElement("details");
+          details.className = "tender-card";
+          if (item.small_firm_verdict === "GO") {
+            details.open = true;
+          }
+
+          const summary = document.createElement("summary");
+          summary.appendChild(
+            createTextEl("span", item.small_firm_verdict, `badge badge-${item.small_firm_verdict}`)
+          );
+          summary.appendChild(createTextEl("span", item.source, "source-tag"));
+          summary.appendChild(createTextEl("span", item.title_ru || item.title_original));
+          summary.appendChild(
+            createTextEl(
+              "span",
+              `${item.budget_sek || "Не указан"} · дедлайн ${item.deadline || "—"}`,
+              "summary-meta"
+            )
+          );
+          details.appendChild(summary);
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+
+          const metaGrid = document.createElement("div");
+          metaGrid.className = "card-meta-grid";
+          metaGrid.appendChild(createTextEl("div", `Заказчик: ${item.buyer || "Не указан"}`));
+          metaGrid.appendChild(createTextEl("div", `Локация: ${item.location || "Швеция"}`));
+          metaGrid.appendChild(
+            createTextEl("div", `CPV: ${(item.cpv_codes || []).join(", ") || "Не указаны"}`)
+          );
+          const linkWrap = document.createElement("div");
+          linkWrap.textContent = "Оригинал: ";
+          linkWrap.appendChild(createLinkEl(item.ted_url, item.publication_number));
+          metaGrid.appendChild(linkWrap);
+          body.appendChild(metaGrid);
+
+          const reasonP = document.createElement("p");
+          const reasonLabel = createTextEl("strong", "Оценка (5–20 чел.): ");
+          reasonP.appendChild(reasonLabel);
+          reasonP.appendChild(document.createTextNode(item.verdict_reason || ""));
+          body.appendChild(reasonP);
+
+          const reqTitle = createTextEl("strong", "Ключевые требования (skallkrav):");
+          body.appendChild(reqTitle);
+          const ul = document.createElement("ul");
+          const reqs = item.skallkrav_summary && item.skallkrav_summary.length
+            ? item.skallkrav_summary
+            : ["См. документацию по ссылке"];
+          for (const req of reqs) {
+            ul.appendChild(createTextEl("li", req));
+          }
+          body.appendChild(ul);
+
+          details.appendChild(body);
+          elCards.appendChild(details);
+        }
+      }
+
+      function render() {
+        renderStats();
+        renderTable();
+        renderCards();
+      }
+
+      function csvCell(val) {
+        const str = String(val ?? "");
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+
+      function downloadFilteredCsv() {
+        const headers = [
+          "source",
+          "publication_number",
+          "small_firm_verdict",
+          "title_ru",
+          "buyer",
+          "location",
+          "budget_sek",
+          "deadline",
+          "cpv_codes",
+          "skallkrav_summary",
+          "verdict_reason",
+          "ted_url",
+        ];
+        const rows = [headers.join(",")];
+        for (const item of state.filtered) {
+          rows.push(
+            [
+              item.source,
+              item.publication_number,
+              item.small_firm_verdict,
+              item.title_ru,
+              item.buyer,
+              item.location,
+              item.budget_sek,
+              item.deadline,
+              (item.cpv_codes || []).join(", "),
+              (item.skallkrav_summary || []).join("; "),
+              item.verdict_reason,
+              item.ted_url,
+            ]
+              .map(csvCell)
+              .join(",")
+          );
+        }
+        const blob = new Blob(["\uFEFF" + rows.join("\r\n")], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sweden_tenders_${state.reportDate || "export"}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      async function init() {
+        try {
+          const resp = await fetch("data/latest.json", { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const payload = await resp.json();
+          state.reportDate = payload.report_date || "";
+          state.generatedAt = payload.generated_at || "";
+          state.dryRun = Boolean(payload.dry_run);
+          state.tenders = Array.isArray(payload.tenders) ? payload.tenders : [];
+
+          const modeText = state.dryRun ? "DRY-RUN (mock-анализ)" : "Gemini AI";
+          elMeta.textContent = `Снимок от ${state.reportDate || "—"} · Режим: ${modeText}`;
+          applyFilters();
+        } catch (err) {
+          elMeta.textContent = `Не удалось загрузить data/latest.json (${err.message})`;
+          elTableRegion.hidden = true;
+          elCards.appendChild(
+            createTextEl("div", "Запустите сбор данных или GitHub Actions workflow.", "empty-state")
+          );
+        }
+      }
+
+      inputQuery.addEventListener("input", applyFilters);
+      selectSource.addEventListener("change", applyFilters);
+      selectVerdict.addEventListener("change", applyFilters);
+      checkStockholm.addEventListener("change", applyFilters);
+      btnCsv.addEventListener("click", downloadFilteredCsv);
+      btnReset.addEventListener("click", () => {
+        inputQuery.value = "";
+        selectSource.value = "ALL";
+        selectVerdict.value = "ALL";
+        checkStockholm.checked = false;
+        applyFilters();
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>

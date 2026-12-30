@@ -1,0 +1,217 @@
+{
+  "report_date": "2026-12-30",
+  "generated_at": "2026-12-30T08:35:15",
+  "dry_run": true,
+  "count": 9,
+  "tenders": [
+    {
+      "source": "TED",
+      "publication_number": "906508-2026",
+      "title_ru": "[DRY-RUN] Rivning och Röjning",
+      "buyer": "Huge Bostäder AB",
+      "location": "Stockholms län (SE110) [Stockholm / Stockholms län]",
+      "budget_sek": "20 000 000 SEK",
+      "deadline": "2027-01-09",
+      "skallkrav_summary": [
+        "Язык заявки: шведский (SWE)",
+        "Рамочное/сервисное соглашение (референс-проекты, ID06 и фин. устойчивость)"
+      ],
+      "small_firm_verdict": "MAYBE",
+      "verdict_reason": "[DRY-RUN] Рамочный контракт с крупным общим лимитом, но отдельные вызовы могут быть небольшими; имеет смысл проверить минимальные требования к обороту в документации.",
+      "ted_url": "https://ted.europa.eu/en/notice/-/detail/906508-2026",
+      "cpv_codes": [
+        "90900000",
+        "45111100",
+        "90510000"
+      ],
+      "title_original": "Rivning och Röjning"
+    },
+    {
+      "source": "TED",
+      "publication_number": "903404-2026",
+      "title_ru": "[DRY-RUN] Basunderhåll järnväg Norra Malmbanan",
+      "buyer": "Trafikverket Myndighet",
+      "location": "Norrbottens län (SE332)",
+      "budget_sek": "1 500 000 000 SEK",
+      "deadline": "2027-02-11",
+      "skallkrav_summary": [
+        "Язык заявки: шведский (SWE)"
+      ],
+      "small_firm_verdict": "NO-GO",
+      "verdict_reason": "[DRY-RUN] Слишком крупный бюджет или сложный инфраструктурный объект для фирмы на 5–20 человек; рассматривать только как субподряд через генподрядчика.",
+      "ted_url": "https://ted.europa.eu/en/notice/-/detail/903404-2026",
+      "cpv_codes": [
+        "45234100",
+        "50220000"
+      ],
+      "title_original": "Basunderhåll järnväg Norra Malmbanan"
+    },
+    {
+      "source": "TED",
+      "publication_number": "904561-2026",
+      "title_ru": "[DRY-RUN] Kyrkskolan, Renovering av Byggnad A.",
+      "buyer": "Hässlehem AB",
+      "location": "Skåne län (SE224)",
+      "budget_sek": "60 000 000 SEK",
+      "deadline": "2027-01-19",
+      "skallkrav_summary": [
+        "Язык заявки: шведский (SWE)"
+      ],
+      "small_firm_verdict": "MAYBE",
+      "verdict_reason": "[DRY-RUN] Средний или неуточнённый масштаб контракта — требуется быстрая проверка ТЗ на предмет минимального оборота и сертификаций.",
+      "ted_url": "https://ted.europa.eu/en/notice/-/detail/904561-2026",
+      "cpv_codes": [
+        "45262700"
+      ],
+      "title_original": "Kyrkskolan, Renovering av Byggnad A."
+    },
+    {
+      "source": "TED",
+      "publication_number": "904752-2026",
+      "title_ru": "[DRY-RUN] Bro 24-293-1 v360 Bäsksele och 24-157-1 v E45 Vojmån stn över Vojmån Produktion",
+      "buyer": "Trafikverket Myndighet",
+      "location": "Västerbottens län (SE331)",
+      "budget_sek": "111 000 000 SEK",
+      "deadline": "2027-02-03",
+      "skallkrav_summary": [
+        "Язык заявки: шведский (SWE)"
+      ],
+      "small_firm_verdict": "NO-GO",
+      "verdict_reason": "[DRY-RUN] Слишком крупный бюджет или сложный инфраструктурный объект для фирмы на 5–20 человек; рассматривать только как субподряд через генподрядчика.",
+      "ted_url": "https://ted.europa.eu/en/notice/-/detail/904752-2026",
+      "cpv_codes": [
+        "45221110",
+        "44212100",
+        "44212120",
+        "45221000",
+        "45221100",
+        "45221111"
+      ],
+      "title_original": "Bro 24-293-1 v360 Bäsksele och 24-157-1 v E45 Vojmån stn över Vojmån Produktion"
+    },
+    {
+      "source": "e-Avrop",
+      "publication_number": "eavrop-4569",
+      "title_ru": "[DRY-RUN] Dalakommunerna ställer om till cirkulärt byggande – vill ni vara med?",
+      "buyer": "Upphandlingscenter Falun Borlänge-regionen",
+      "location": "Швеция",
+      "budget_sek": "Не указан",
+      "deadline": "2026-12-31",
+      "skallkrav_summary": [
+        "Язык заявки: шведский (SWE)"
+      ],
+      "small_firm_verdict": "MAYBE",
+      "verdict_reason": "[DRY-RUN] Локальная/муниципальная закупка на шведском портале (бюджет скрыт в документации) — рекомендуется открыть карточку и проверить объём работ.",
+      "ted_url": "https://www.e-avrop.com/upphandlingscenterfbr/visa/RFI.aspx?id=4569",
+      "cpv_codes": [
+        "44000000",
+        "71000000",
+        "45210000",
+        "45110000",
+        "44230000"
+      ],
+      "title_original": "Dalakommunerna ställer om till cirkulärt byggande – vill ni vara med?"
+    },
+    {
+      "source": "e-Avrop",
+      "publication_number": "eavrop-75606",
+      "title_ru": "[DRY-RUN] Boardingdiskar Pir F",
+      "buyer": "Swedavia AB",
+      "location": "Швеция",
+      "budget_sek": "Не указан",
+      "deadline": "2027-01-07",
+      "skallkrav_summary": [
+        "Язык заявки: шведский (SWE)"
+      ],
+      "small_firm_verdict": "MAYBE",
+      "verdict_reason": "[DRY-RUN] Локальная/муниципальная закупка на шведском портале (бюджет скрыт в документации) — рекомендуется открыть карточку и проверить объём работ.",
+      "ted_url": "https://www.e-avrop.com/lfvall/visa/upphandling.aspx?id=75606",
+      "cpv_codes": [
+        "45421150",
+        "45421000",
+        "39156000"
+      ],
+      "title_original": "Boardingdiskar Pir F"
+    },
+    {
+      "source": "e-Avrop",
+      "publication_number": "eavrop-75539",
+      "title_ru": "[DRY-RUN] Upphandling av partnering för överföringsledning för bortledning av reserv råvatten från intags stationen vid Mörrumsån till det nya vattenverket vid Långasjön",
+      "buyer": "Karlshamn Energi AB",
+      "location": "Швеция",
+      "budget_sek": "Не указан",
+      "deadline": "2027-01-08",
+      "skallkrav_summary": [
+        "Язык заявки: шведский (SWE)",
+        "Работы по водоснабжению/канализации (VA-entreprenad)"
+      ],
+      "small_firm_verdict": "MAYBE",
+      "verdict_reason": "[DRY-RUN] Локальная/муниципальная закупка на шведском портале (бюджет скрыт в документации) — рекомендуется открыть карточку и проверить объём работ.",
+      "ted_url": "https://www.e-avrop.com/KEAB/visa/upphandling.aspx?id=75539",
+      "cpv_codes": [
+        "45232150",
+        "45231300",
+        "44161200"
+      ],
+      "title_original": "Upphandling av partnering för överföringsledning för bortledning av reserv råvatten från intags stationen vid Mörrumsån till det nya vattenverket vid Långasjön"
+    },
+    {
+      "source": "e-Avrop",
+      "publication_number": "eavrop-75545",
+      "title_ru": "[DRY-RUN] Drift och underhåll vattenkonst",
+      "buyer": "Täby kommun",
+      "location": "Швеция",
+      "budget_sek": "Не указан",
+      "deadline": "2027-01-08",
+      "skallkrav_summary": [
+        "Язык заявки: шведский (SWE)",
+        "Работы по водоснабжению/канализации (VA-entreprenad)"
+      ],
+      "small_firm_verdict": "MAYBE",
+      "verdict_reason": "[DRY-RUN] Локальная/муниципальная закупка на шведском портале (бюджет скрыт в документации) — рекомендуется открыть карточку и проверить объём работ.",
+      "ted_url": "https://www.e-avrop.com/taby/visa/upphandling.aspx?id=75545",
+      "cpv_codes": [
+        "50511000",
+        "45330000"
+      ],
+      "title_original": "Drift och underhåll vattenkonst"
+    },
+    {
+      "source": "KommersAnnons",
+      "publication_number": "kommers-74668",
+      "title_ru": "[DRY-RUN] [TFN/2026:00359] Säkerhetsteknik Botkyrka kommun",
+      "buyer": "Botkyrka kommun",
+      "location": "Stockholms län [Stockholm / Stockholms län]",
+      "budget_sek": "Не указан",
+      "deadline": "2027-02-12",
+      "skallkrav_summary": [
+        "Язык заявки: шведский (SWE)",
+        "Рамочное/сервисное соглашение (референс-проекты, ID06 и фин. устойчивость)",
+        "Земляные работы и мощение/асфальт (ID06 и спецтехника)",
+        "Электромонтажные работы (Elsäkerhetsverket / авторизация)"
+      ],
+      "small_firm_verdict": "GO",
+      "verdict_reason": "[DRY-RUN] Локальная/муниципальная закупка на шведском портале (бюджет скрыт в документации) — в стокгольмском регионе, высокий шанс для малой фирмы.",
+      "ted_url": "https://www.kommersannons.se/elite/Notice/NoticeOverview.aspx?ProcurementId=74668",
+      "cpv_codes": [
+        "31000000",
+        "31620000",
+        "31625000",
+        "31625200",
+        "31625300",
+        "35000000",
+        "35120000",
+        "35121300",
+        "35125300",
+        "45000000",
+        "45310000",
+        "45312100",
+        "45312200",
+        "50000000",
+        "50410000",
+        "50413200"
+      ],
+      "title_original": "[TFN/2026:00359] Säkerhetsteknik Botkyrka kommun"
+    }
+  ]
+}
